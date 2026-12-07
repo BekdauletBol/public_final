@@ -407,7 +407,7 @@ Zone polygon in pixels: `points_px = [(x·w, y·h) for (x, y) in points_norm]` u
 
 | RuleId | Positive when |
 |---|---|
-| `bbox_overlap` | `polygon.intersects(box(x1, y1, x2, y2))` and intersection area > 0 |
+| `bbox_overlap` | `polygon.intersects(box(x1, y1, x2, y2))` (closed sets: a box that only touches the zone boundary counts, consistent with `covers` for the anchor rules; see `test_rule_nesting_boundary.py`) |
 | `bottom_center` | `polygon.covers(Point(bc))` (boundary counts as inside) |
 | `three_point_any` | any of `bl, bc, br` covered |
 | `three_point_majority` | ≥ 2 of 3 covered |
