@@ -141,6 +141,23 @@ Pre-registered success criteria (copied verbatim from spec I.5, not altered):
 | E6 | Server-side receive→send p50 reported; end-to-end estimate reported with the RTT uncertainty; ≤ 200 ms p50 is a goal, not a pass/fail gate |
 | E7 | Per-condition recall and FPR tabulated; descriptive only |
 
+### Amendment 1 (2026-12-13), recorded before the headline run
+
+The E1 criterion above names three data sources (MOT17, WILDTRACK, own
+recordings) and asks for success on 2 of 3. WILDTRACK cannot be used until its
+licence is confirmed (spec I.1), so the criterion is narrowed, not relaxed:
+
+- E1 must hold on **both** mandatory sources: MOT17 and own recordings.
+- MOT17-02, -04 and -09 count as **one** source. They are reported separately,
+  as three scenes of one dataset, and pooled; the pooled row decides E1 for MOT17.
+- WILDTRACK is added as a third, supplementary source only if its licence is
+  confirmed. It cannot replace either mandatory source.
+- The thresholds (precision gain >= 0.10, non-overlapping 95 % CIs, recall loss
+  <= 0.05) are unchanged.
+
+No headline (manual-label) run had been made when this amendment was written;
+the only E1 numbers so far are the derived-label sanity check below.
+
 ## Status of each experiment
 
 | Exp | Status | Result so far |
