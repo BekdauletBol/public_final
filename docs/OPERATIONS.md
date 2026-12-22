@@ -105,3 +105,20 @@ Migrations live in `backend/publicsafe/migrations/` (Alembic; `cd backend && ../
 All variables are documented in [.env.example](../.env.example) and declared in
 `backend/publicsafe/config.py`. The server refuses to start without
 `ADMIN_PASSWORD_HASH` and tells you the command to run.
+
+## Warning-light alerts (webhook)
+
+Set `ALERT_WEBHOOK_URL` in `.env` and restart. The server then sends a `POST`
+with the event as JSON on `zone_entered` (light on) and `zone_cleared` (light
+off). With `ALERT_WEBHOOK_SECRET` set, check `X-PublicSafe-Signature` against
+`sha256=` + HMAC-SHA256 of the raw body.
+
+- Answer 2xx at once and do slow work afterwards; the timeout is `ALERT_TIMEOUT_S`.
+- Ignore event ids you have already seen: a retry repeats the same event.
+- `server.alerts` in `/api/metrics` shows sent, failed, dropped, queued and latency.
+- An alert that cannot be delivered is lost. This is not a certified safety
+  device; the light needs its own "no signal" state.
+
+`make test-alerts` measures latency and shows that a hung receiver does not slow
+detection. Design: [ADR 0012](adr/0012-queued-alert-dispatch.md),
+[ADR 0013](adr/0013-http-webhook-as-alert-interface.md).

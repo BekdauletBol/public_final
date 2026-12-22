@@ -43,6 +43,7 @@ from publicsafe.core.mailbox import Scheduler
 from publicsafe.db import migrate
 from publicsafe.db.base import make_engine, make_sessionmaker, resolve_database_url
 from publicsafe.logs import RequestContextMiddleware, configure_logging
+from publicsafe.worker.alerts import AlertDispatcher
 from publicsafe.worker.inference import InferenceWorker
 from publicsafe.worker.pipeline import Pipeline
 from publicsafe.worker.recorder import Recorder
@@ -225,6 +226,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     detector = app.state.detector
     if isinstance(detector, UltralyticsDetector):
         await asyncio.to_thread(detector.warm_up)
+    if hub.alerts is not None:
+        hub.alerts.start()
     worker: InferenceWorker = app.state.worker
     worker.start()
     log.info(
@@ -253,6 +256,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 await task
         await hub.close_all()
         worker.stop()
+        if hub.alerts is not None:
+            await asyncio.to_thread(hub.alerts.stop)
         recorder: Recorder | None = app.state.recorder
         if recorder is not None:
             recorder.close()
@@ -296,6 +301,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db_status = lambda: db_status(app)
     hub = Hub(app.state.sessionmaker, settings, Scheduler(settings.scheduler_strategy))
     app.state.hub = hub
+    if settings.alert_webhook_url:
+        hub.alerts = AlertDispatcher(
+            settings.alert_webhook_url,
+            secret=settings.alert_webhook_secret,
+            timeout_s=settings.alert_timeout_s,
+            max_attempts=settings.alert_max_attempts,
+            queue_size=settings.alert_queue_size,
+        )
     app.state.close_camera_sockets = hub.close_cameras_threadsafe
     app.state.push_camera_settings = hub.push_settings_threadsafe
     app.state.detector = make_detector(settings)

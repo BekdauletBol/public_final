@@ -11,6 +11,7 @@ Every AI-assisted result listed here was reviewed by the author, who can explain
 
 | Tool | Used for | Affected work |
 |---|---|---|
+| Claude Opus 5.6 (Anthropic) | PA2: webhook alert code, tests and benchmark; ADR 0012-0013; diagrams; PA2 report draft | See the log entry of 2026-12-22 |
 | Claude Opus 5.5 (Anthropic) | PA1: drafting the Capstone report, checking sources for the comparison matrix, this log, amendment to the E1 criterion | PA1 report (sections 1-5, AI Use Statement), `docs/ai-log.md`, `docs/EVALUATION.md` (amendment 1) |
 | AI assistants | Research work and probation-period-1 report: drafting and editing text, analysis support | Research paper; `docs/report/SE-2405_Bolatov_ProbPeriod1.pdf` |
 | AI assistants | M0-M4: code generation, debugging, tests, documentation | `backend/`, `frontend/`, tests, `docs/`; commits 794e733 to 62caa94 (10 Oct 2026) |
@@ -25,6 +26,7 @@ Every AI-assisted result listed here was reviewed by the author, who can explain
 | 2026-12-13 | Claude Opus 5.5 | Create this AI usage log | "сделай это за меня" | Initial version of this file | `docs/ai-log.md` | Reviewed by the author |
 | 2026-12-13 | Claude Opus 5.5 | Update the PA1 report after finding branch m5-m6-evaluation-hardening | "да" (update the report with the M5/M6 branch) | Prior-work boundary moved to commit 430f5a1; course objectives, MVP, scope and success criteria rewritten; results of the MOT17 sanity run and E5 quoted from docs/EVALUATION.md | PA1 report sections 1, 2, 3.2, 3.4, 4, 5 | Numbers checked against docs/EVALUATION.md, README and DEMO_CHECKLIST on the branch |
 | 2026-12-13 | Claude Opus 5.5 | Apply review comments on the PA1 report | Review list: AI statement, SC9 sources, Frigate comparison, risk definition, base commit | Risk definition, survey question and distribution, alert-latency criterion, SC9 limited to MOT17 + own recordings, Frigate subsection, separate measured column for YOLO, full AI Use Statement | PA1 report sections 1, 3, 4, 5, AI Use Statement; `docs/ai-log.md`; `docs/EVALUATION.md` amendment 1 on branch m5-m6-evaluation-hardening | Survey figures checked against the survey chart in `docs/report/src/img/`; AI-assisted commits listed from `git log` trailers |
+| 2026-12-22 | Claude Opus 5.6 | PA2: webhook alert proof of concept and PA2 report | "выполни этот ассаймент" (PA2_Capstone.docx) | Alert dispatcher, its wiring and configuration, 17 tests, latency benchmark, ADR 0012-0013, updated diagrams, draft of the PA2 report (SRS, risks, plan) | `backend/publicsafe/worker/alerts.py`, `config.py`, `main.py`, `ws/hub.py`, `core/state_machine.py`; `backend/tests/unit/test_alerts.py`, `tests/integration/`, `tests/load/run_alert_latency.py`; `docs/adr/`, `docs/diagrams/`, `docs/OPERATIONS.md` | New tests and `make test-alerts` run by the assistant on Linux; author's review and run on macOS: pending |
 
 ## How to add an entry
 

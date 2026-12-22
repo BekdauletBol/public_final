@@ -1,0 +1,27 @@
+@startuml 06-alert-sequence
+title public.safe — From a person in the zone to the warning light (Capstone PA2)
+participant "Phone" as P
+participant "Event loop\n/ws/camera" as L
+participant "Inference thread" as W
+database "SQLite" as D
+participant "Alert thread" as A
+participant "Warning-light\ncontroller" as R
+
+P -> L : frame (JPEG)
+L -> W : latest-frame mailbox
+W -> W : detect, 6 rules,\nstate machine (3 frames in)
+W -> D : INSERT zone_entered
+W -> L : push to dashboards
+W ->> A : submit(event): queue only
+note right of W : continues with the next camera
+A -> R : POST event + HMAC signature
+alt 2xx
+  R --> A : 204
+  A -> A : sent, latency recorded
+else 5xx, 429, timeout, refused
+  A -> A : retry with backoff, max 3 attempts
+  A -> A : failed + log (host only)
+else other 4xx or redirect
+  A -> A : failed, no retry
+end
+@enduml

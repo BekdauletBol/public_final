@@ -26,6 +26,7 @@ from publicsafe.core.state_machine import ZoneEvent
 from publicsafe.core.timing import ClockOffsetEstimator, now_ms
 from publicsafe.db.base import session_scope, utcnow
 from publicsafe.db.models import Camera, Event, MetricSample
+from publicsafe.worker.alerts import AlertDispatcher
 from publicsafe.worker.stats import CameraStats
 from publicsafe.worker.zones import ZoneRuntime
 
@@ -134,6 +135,7 @@ class Hub:
         self.last_frames: dict[str, bytes] = {}
         self.device: str | None = None
         self.model_sha256: str | None = None
+        self.alerts: AlertDispatcher | None = None  # set when ALERT_WEBHOOK_URL is
         self._process = psutil.Process(os.getpid())
         self._tasks: set[asyncio.Task[Any]] = set()
 
@@ -432,6 +434,8 @@ class Hub:
             message = event_to_json(row)
         # Nested: the Event object has its own ``type`` (zone_entered, ...), see docs/API.md.
         self.broadcast_threadsafe({"type": "event", "event": message}, zone.camera_id)
+        if self.alerts is not None:
+            self.alerts.submit(message, event.t_ms if event.onset_ms is None else event.onset_ms)
 
     def on_worker_error(self, frame: Frame, exc: BaseException) -> None:
         """Worker-thread callback: decode errors are counted; other errors mark the camera."""
@@ -500,6 +504,7 @@ class Hub:
                 "scheduler_strategy": self.settings.scheduler_strategy,
                 "scheduler_backlog": self.scheduler.backlog(),
                 "eval_record": self.settings.eval_record,
+                "alerts": self.alerts.stats() if self.alerts is not None else None,
             },
             "cameras": cameras,
         }

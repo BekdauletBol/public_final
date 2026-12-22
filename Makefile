@@ -16,7 +16,7 @@ CONFIG ?= configs/e1_mot17.yaml
 # Pick the Node version from .nvmrc when nvm is installed; otherwise use PATH.
 NODE_ENV = if [ -s "$(NVM_SH)" ]; then source "$(NVM_SH)" && nvm use --silent >/dev/null 2>&1 || true; fi
 
-.PHONY: help setup lock certs dev run build test test-browser test-load test-soak test-model eval api-docs lint format clean
+.PHONY: help setup lock certs dev run build test test-alerts test-browser test-load test-soak test-model eval api-docs lint format clean
 
 help: ## list targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-14s %s\n", $$1, $$2}'
@@ -70,6 +70,9 @@ test-browser: build ## Playwright (Chromium) end-to-end tests against a TEST_MOD
 test-load: ## load test against a TEST_MODE server; asserts fairness and memory bound
 	@if [ -f backend/tests/load/run_loadtest.py ]; then $(PY) backend/tests/load/run_loadtest.py; \
 	else echo "test-load: the load test arrives in M3"; fi
+
+test-alerts: ## webhook alert latency and isolation (3 modes, ALERT_DURATION seconds each, default 60)
+	$(PY) backend/tests/load/run_alert_latency.py
 
 eval: ## run the evaluation harness: make eval CONFIG=configs/e1_mot17.yaml [SWEEP="enter_frames=1,3,5 exit_frames=1,5,10"]
 	$(BIN)/publicsafe eval run --config "$(CONFIG)" $(if $(SWEEP),--sweep "$(SWEEP)")
