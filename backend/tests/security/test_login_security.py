@@ -41,8 +41,10 @@ async def test_login_timing_unknown_user_vs_wrong_password(
 
     for _ in range(5):  # warm-up
         await timed(ADMIN_USER)
-    unknown = [await timed("nobody") for _ in range(50)]
-    wrong = [await timed(ADMIN_USER) for _ in range(50)]
+    unknown, wrong = [], []
+    for _ in range(50):  # interleaved, so a change in machine load hits both groups alike
+        unknown.append(await timed("nobody"))
+        wrong.append(await timed(ADMIN_USER))
     a, b = statistics.median(unknown), statistics.median(wrong)
     assert abs(a - b) / max(a, b) < 0.20, f"unknown {a * 1000:.2f} ms vs wrong {b * 1000:.2f} ms"
 
