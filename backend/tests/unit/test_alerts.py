@@ -81,13 +81,13 @@ def test_unreachable_receiver_fails_after_max_attempts_without_leaking_the_url(
     with socket.socket() as s:  # a port nobody listens on
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    d = dispatcher(f"http://user:pw@127.0.0.1:{port}/token-abc", max_attempts=2, secret="s3cret")
+    d = dispatcher(f"http://127.0.0.1:{port}/token-abc", max_attempts=2, secret="s3cret")
     with caplog.at_level(logging.WARNING, logger="publicsafe.alerts"):
         d.submit(event(1), now_ms())
         wait_until(lambda: d.stats()["failed"] == 1)
     assert d.stats()["retries"] == 1
     assert "ev-1" in caplog.text
-    for secret in ("token-abc", "pw@", "s3cret"):
+    for secret in ("token-abc", "s3cret"):
         assert secret not in caplog.text
 
 
@@ -123,6 +123,13 @@ def test_latency_is_measured_from_the_first_frame_inside() -> None:
 def test_config_rejects_urls_that_are_not_http(url: str) -> None:
     with pytest.raises(ValidationError, match="ALERT_WEBHOOK_URL"):
         Settings(_env_file=None, alert_webhook_url=url)  # type: ignore[call-arg]
+
+
+def test_config_rejects_credentials_in_the_url_without_echoing_them() -> None:
+    """urllib would look up ``user:pw@light.local`` in DNS (found by the macOS run)."""
+    with pytest.raises(ValidationError, match="must not contain user:password") as exc:
+        Settings(_env_file=None, alert_webhook_url="http://user:hunter2@light.local/on")  # type: ignore[call-arg]
+    assert "hunter2" not in str(exc.value)
 
 
 def test_blank_url_means_off() -> None:

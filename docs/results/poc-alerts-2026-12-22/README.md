@@ -6,3 +6,7 @@ Not measured: a real phone, Wi-Fi, YOLOv8n, a real light.
 
 `results.json` holds the three modes. Read `received_by_light` as "requests that
 reached the receiver": in `hung` and `inline` it never answered, so `sent` is 0.
+
+`results-macbook-m1-2026-12-23.json` is the author's run of the same command on an
+Apple M1 laptop with macOS 26.2 (commit 99d1521): PASS, 120 of 120 entries delivered,
+p50 246 ms, p95 295 ms.

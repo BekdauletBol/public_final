@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     """All configuration, read from the environment and ``<root>/.env``."""
 
     model_config = SettingsConfigDict(
+        hide_input_in_errors=True,  # a rejected value may be a secret
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
@@ -117,11 +118,19 @@ class Settings(BaseSettings):
     @field_validator("alert_webhook_url", mode="after")
     @classmethod
     def _http_url(cls, value: str | None) -> str | None:
-        """Only http(s) with a host: urllib would also open ``file:`` URLs."""
+        """Only http(s) with a host, and no ``user:password@``.
+
+        urllib would also open ``file:`` URLs, and it treats credentials as part
+        of the host name, so they would end up in a DNS query.
+        """
         if value is not None:
             parts = urlsplit(value)
             if parts.scheme not in ("http", "https") or not parts.hostname:
                 raise ValueError("ALERT_WEBHOOK_URL must be an http:// or https:// URL")
+            if parts.username is not None or parts.password is not None:
+                raise ValueError(
+                    "ALERT_WEBHOOK_URL must not contain user:password@; use ALERT_WEBHOOK_SECRET"
+                )
         return value
 
     @property

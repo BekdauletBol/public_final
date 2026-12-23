@@ -17,7 +17,9 @@ script. The project has one developer and excludes brokers and its own hardware
 - With `ALERT_WEBHOOK_SECRET` set, `X-PublicSafe-Signature` carries the
   HMAC-SHA256 of the body.
 - Only `http` and `https` URLs are accepted. Redirects are not followed. Logs
-  contain the host, never the path, credentials or secret.
+  contain the host, never the path or secret.
+- URLs with `user:password@` are refused at startup. `urllib` treats that part as
+  the host name, so it would leak into a DNS query (found by the macOS test run).
 - Python's standard library sends the request; no new runtime dependency.
 
 ## Alternatives
