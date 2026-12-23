@@ -1,6 +1,6 @@
 @startuml 03-component
 !include <C4/C4_Component>
-title public.safe — Component diagram (draft, prob-period-1)
+title public.safe — Component diagram (Capstone PA2)
 
 Container_Boundary(phone, "Phone (browser, iOS Safari / Android Chrome)") {
   Component(pair, "Pair page", "React", "PIN entry, secure-context check")
@@ -16,11 +16,14 @@ Container_Boundary(laptop, "Laptop — backend (Python 3.12, FastAPI, Uvicorn)")
   Component(detector, "Detector seam", "core/detector.py", "Ultralytics YOLOv8n adapter (lazy import), FakeDetector, NullDetector")
   Component(rules, "Geometry + rules", "core/geometry.py, rules.py", "6 membership rules every frame; invariants")
   Component(sm, "Zone state machine", "core/state_machine.py", "enter/exit hysteresis → zone_entered / zone_cleared")
+  Component(alerts, "Alert dispatcher", "worker/alerts.py", "bounded queue + own thread; timeout, retries, HMAC (ADR 0012, 0013)")
   Component(sec, "Security", "api/security.py, ratelimit.py, pairing.py", "Argon2id, opaque device tokens, PIN redeem, sliding-window limits")
   Component(repo, "Repository layer", "db/repo.py, SQLAlchemy, Alembic", "sessions, cameras, zones, events, metric samples, security log")
   Component(eval, "Evaluation CLI", "eval/cli.py", "fetch datasets, annotate, run, agreement, loadtest (M5)")
   ContainerDb(db, "SQLite (WAL) / PostgreSQL", "DATABASE_URL", "")
 }
+
+System_Ext(light, "Warning-light controller", "HTTP server on the site network")
 
 Container_Boundary(dash, "Dashboard (browser, React 19 + TypeScript)") {
   Component(pages, "Pages", "Login, Sessions, SessionDetail, CameraDetail, Events, Security, Health", "")
@@ -39,6 +42,8 @@ Rel(worker, rules, "compute_all_rules")
 Rel(worker, sm, "step(counts)")
 Rel(worker, repo, "persist events, metrics")
 Rel(worker, wsdash, "publish frame_result, events")
+Rel(worker, alerts, "submit(event), never blocks")
+Rel(alerts, light, "zone_entered / zone_cleared", "HTTP POST")
 Rel(api, sec, "login, CSRF, rate limits")
 Rel(api, repo, "CRUD")
 Rel(repo, db, "SQLAlchemy")

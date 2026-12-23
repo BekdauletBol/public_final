@@ -10,6 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +31,7 @@ class Settings(BaseSettings):
     """All configuration, read from the environment and ``<root>/.env``."""
 
     model_config = SettingsConfigDict(
+        hide_input_in_errors=True,  # a rejected value may be a secret
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
@@ -74,6 +76,13 @@ class Settings(BaseSettings):
     rate_abuse_seconds: float = Field(default=10.0, gt=0, le=600)
     metric_sample_interval_s: float = Field(default=5.0, gt=0, le=600)
 
+    # --- alerts (F-ALERT-1, ADR 0012) ----------------------------------------
+    alert_webhook_url: str | None = None
+    alert_webhook_secret: str | None = None
+    alert_timeout_s: float = Field(default=2.0, gt=0, le=30)
+    alert_max_attempts: int = Field(default=3, ge=1, le=10)
+    alert_queue_size: int = Field(default=100, ge=1, le=10_000)
+
     # --- websockets and liveness (E.3, F.7, F-CAM-1) -------------------------
     ws_auth_timeout_s: float = Field(default=5.0, gt=0, le=60)
     offline_after_s: float = Field(default=10.0, gt=0, le=600)
@@ -91,12 +100,37 @@ class Settings(BaseSettings):
         """Relative paths in .env are relative to ``<root>``, whatever the working directory."""
         return value if value.is_absolute() else ROOT_DIR / value
 
-    @field_validator("admin_password_hash", "public_url", "inference_device", mode="before")
+    @field_validator(
+        "admin_password_hash",
+        "public_url",
+        "inference_device",
+        "alert_webhook_url",
+        "alert_webhook_secret",
+        mode="before",
+    )
     @classmethod
     def _blank_is_none(cls, value: object) -> object:
         """Treat an empty value in ``.env`` (``KEY=``) as unset."""
         if isinstance(value, str) and value.strip() == "":
             return None
+        return value
+
+    @field_validator("alert_webhook_url", mode="after")
+    @classmethod
+    def _http_url(cls, value: str | None) -> str | None:
+        """Only http(s) with a host, and no ``user:password@``.
+
+        urllib would also open ``file:`` URLs, and it treats credentials as part
+        of the host name, so they would end up in a DNS query.
+        """
+        if value is not None:
+            parts = urlsplit(value)
+            if parts.scheme not in ("http", "https") or not parts.hostname:
+                raise ValueError("ALERT_WEBHOOK_URL must be an http:// or https:// URL")
+            if parts.username is not None or parts.password is not None:
+                raise ValueError(
+                    "ALERT_WEBHOOK_URL must not contain user:password@; use ALERT_WEBHOOK_SECRET"
+                )
         return value
 
     @property

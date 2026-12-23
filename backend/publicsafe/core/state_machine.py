@@ -18,6 +18,8 @@ class ZoneEvent:
     t_ms: float
     count_before: int
     count_after: int
+    #: First frame of the run that caused a ``zone_entered`` (alert latency starts here).
+    onset_ms: float | None = field(default=None, compare=False)
 
 
 @dataclass
@@ -32,6 +34,7 @@ class ZoneStateMachine:
     consecutive_change: int = 0
     candidate_count: int = 0
     t_last_ms: float | None = None
+    t_onset_ms: float | None = None
     frames: int = field(default=0)
 
     def configure(self, enter_frames: int, exit_frames: int, enabled: bool) -> None:
@@ -56,12 +59,14 @@ class ZoneStateMachine:
 
         if self.state == "clear":
             self.consecutive_in = self.consecutive_in + 1 if raw_count >= 1 else 0
+            if self.consecutive_in == 1:
+                self.t_onset_ms = t_ms
             if self.consecutive_in >= self.enter_frames:
                 self.state = "occupied"
                 self.debounced_count = raw_count
                 self.consecutive_out = 0
                 self.consecutive_change = 0
-                events.append(ZoneEvent("zone_entered", t_ms, 0, raw_count))
+                events.append(ZoneEvent("zone_entered", t_ms, 0, raw_count, self.t_onset_ms))
             return events  # the entering frame does not also run the occupied block
 
         self.consecutive_out = self.consecutive_out + 1 if raw_count == 0 else 0
