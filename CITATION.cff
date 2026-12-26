@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite it as below."
+title: "public.safe: smartphone-based pedestrian danger-zone monitoring and YOLO/zone-rule benchmark"
+authors:
+  - family-names: Bolatov
+    given-names: Bekdaulet
+    affiliation: "Astana IT University"
+  - family-names: Nurgaliyeva
+    given-names: Symbat
+    affiliation: "Astana IT University"
+repository-code: "https://github.com/BekdauletBol/public_final"
+license: AGPL-3.0-only
+version: "1.0.0"
+date-released: 2026-12-26
+keywords:
+  - pedestrian safety
+  - danger zone
+  - YOLO
+  - point-in-polygon
+  - benchmark
