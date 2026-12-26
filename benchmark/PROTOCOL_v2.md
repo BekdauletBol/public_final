@@ -37,4 +37,8 @@ Primary: zone-level F1, F2, recall, false-negative rate (FNR), false alarms per 
 Real outdoor video, phone-based scalability, prototype annotation logs (annotators, kappa), event-level metrics on real entries.
 
 ## Changes after fixing
-(none)
+Recorded on 2026-12-26 (both deviations were made when the analysis was run on 2026-12-07, but were not written down here at the time):
+- Factor model (section 6): fitted as a binomial GLM with image-clustered robust standard errors (`analysis.py`, `factor_model`), i.e. an independence working correlation, instead of GEE with an exchangeable working correlation.
+- Box-level AP differences against YOLOv8n: paired image bootstrap with 1,000 resamples (`ap_stats.py`), not 2,000.
+
+Added after the main results were known (post hoc, reported as such in the manuscript): segmentation-mask ground truth and ambiguous-decision scenarios (`sens.py`); equivalence tests for Bbox-overlap and Bottom strip and the image-condition contrasts (`extra2.py`); the rationale for the equivalence margins. The scheduling experiment (`scal2.py`) is outside this protocol.

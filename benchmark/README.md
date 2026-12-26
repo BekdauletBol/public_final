@@ -13,7 +13,7 @@ selection, model checksums, per-decision outputs and the figures.
 | Table II (zone F1 by detector and rule, equivalence vs YOLOv8n) | `zone3.py`, `extra2.py` | `extra2_val600.json` |
 | Table III (zone decisions by rule, pose baselines) | `zone3.py`, `analysis.py`, `extra_val.py` | `analysis_val600.json`, `extra_val600.json` |
 | Table IV (sensitivity to the ground-truth definition) | `sens.py` | `sens_val600.json` |
-| Table V, Fig. 4 (scheduling, FIFO vs mailbox) | `scal2.py`, `fig_scal.py` | `scal2_60.json`, `scal2_120.json`, `scal2_summary.json` |
+| Table V, Fig. 4 (scheduling, FIFO vs mailbox) | `scal2.py`, `scal2_summary.py`, `fig_scal2.py` | `scal2_60.json`, `scal2_120.json`, `scal2_summary.json` |
 | Condition effects on zone decisions | `extra2.py` | `extra2_val600.json` |
 | Fig. 3 | `figs3.py` | `figures/F3v2_results.png` |
 | Pilot (COCO128, not independent) | `run_bench.py`, `zone3.py coco128`, `analysis.py coco128` | `results.json`, `analysis_coco128.json` |
@@ -41,7 +41,7 @@ python zone3.py val600 && python analysis.py val600 && python ap_stats.py val600
 python extra_val.py && python extra2.py && python sens.py && python lat_all.py
 python scal2.py --fps 5 --dur 60 --reps 3 --cams 1,3,5 --out results/scal2_60.json
 python scal2.py --fps 5 --dur 120 --reps 2 --cams 3,5 --strategies fifo --out results/scal2_120.json
-python figs3.py && python fig_scal.py
+python scal2_summary.py && python figs3.py && python fig_scal2.py
 ```
 
 `BENCH_ROOT` overrides the working folder (default: this folder). The rule code is imported
@@ -49,9 +49,11 @@ unmodified from `../backend/publicsafe/core/rules.py`.
 
 ## About the protocol
 
-`PROTOCOL_v2.md` was written on 2026-12-07, before any prediction on val2017 was computed,
-and none of its settings was changed afterwards. It was **not** registered publicly, so the
-order of events cannot be verified from outside; the manuscript says so. The following were
+`PROTOCOL_v2.md` was written on 2026-12-07, before any prediction on val2017 was computed.
+It was **not** registered publicly, so the order of events cannot be verified from outside;
+the manuscript says so. Two analyses deviated from it (factor model with cluster-robust GLM
+instead of exchangeable GEE; 1,000 instead of 2,000 resamples for AP differences); both are
+listed at the end of the protocol. The following were
 added after the main results were known and are reported as post hoc: the segmentation-mask
 ground truth and the ambiguous-decision scenarios (`sens.py`), the equivalence tests for
 Bbox-overlap and Bottom strip and the condition contrasts (`extra2.py`), and the rationale
