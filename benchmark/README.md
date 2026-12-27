@@ -12,7 +12,7 @@ selection, model checksums, per-decision outputs and the figures.
 | Table I (person AP, CPU latency) | `predict.py`, `ap_stats.py`, `lat_all.py` | `ap_val600.json`, `latency_val600.json` |
 | Table II (zone F1 by detector and rule, equivalence vs YOLOv8n) | `zone3.py`, `extra2.py` | `extra2_val600.json` |
 | Table III (zone decisions by rule, pose baselines) | `zone3.py`, `analysis.py`, `extra_val.py` | `analysis_val600.json`, `extra_val600.json` |
-| Table IV (sensitivity to the ground-truth definition) | `sens.py` | `sens_val600.json` |
+| Table IV (sensitivity to the ground-truth definition) | `sens.py`, `sens_boot.py` | `sens_val600.json`, `sens_boot_val600.json` |
 | Table V, Fig. 4 (scheduling, FIFO vs mailbox) | `scal2.py`, `scal2_summary.py`, `fig_scal2.py` | `scal2_60.json`, `scal2_120.json`, `scal2_summary.json` |
 | Condition effects on zone decisions | `extra2.py` | `extra2_val600.json` |
 | Fig. 3 | `figs3.py` | `figures/F3v2_results.png` |
@@ -38,7 +38,7 @@ bash download_val600.sh                      # the 600 val2017 images listed in 
 mv val2017 data/val2017
 python predict.py val600 build && python predict.py val600 det && python predict.py val600 pose
 python zone3.py val600 && python analysis.py val600 && python ap_stats.py val600
-python extra_val.py && python extra2.py && python sens.py && python lat_all.py
+python extra_val.py && python extra2.py && python sens.py && python sens_boot.py && python lat_all.py
 python scal2.py --fps 5 --dur 60 --reps 3 --cams 1,3,5 --out results/scal2_60.json
 python scal2.py --fps 5 --dur 120 --reps 2 --cams 3,5 --strategies fifo --out results/scal2_120.json
 python scal2_summary.py && python figs3.py && python fig_scal2.py
@@ -55,7 +55,7 @@ the manuscript says so. Two analyses deviated from it (factor model with cluster
 instead of exchangeable GEE; 1,000 instead of 2,000 resamples for AP differences); both are
 listed at the end of the protocol. The following were
 added after the main results were known and are reported as post hoc: the segmentation-mask
-ground truth and the ambiguous-decision scenarios (`sens.py`), the equivalence tests for
+ground truth and the ambiguous-decision scenarios (`sens.py`, `sens_boot.py`), the equivalence tests for
 Bbox-overlap and Bottom strip and the condition contrasts (`extra2.py`), and the rationale
 for the equivalence margins.
 
