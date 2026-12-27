@@ -62,9 +62,11 @@ class ZonePolygon:
         inside = bl + bc + br
 
         body = box(x1, y1, x2, y2)
+        # Closed-set semantics, consistent with covers_point(): a box that only touches the
+        # zone boundary counts as overlapping. Without this, a foot anchor lying exactly on
+        # the boundary made three_point_any fire while bbox_overlap did not (zero-area
+        # intersection), breaking the nesting all <= majority <= any <= bbox_overlap.
         overlap = body.area > 0 and self.polygon.intersects(body)
-        if overlap:
-            overlap = self.polygon.intersection(body).area > 0.0
 
         strip = box(x1, y2 - STRIP_FRACTION * (y2 - y1), x2, y2)
         strip_ok = False
