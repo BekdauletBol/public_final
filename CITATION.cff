@@ -10,8 +10,8 @@ authors:
     affiliation: "Astana IT University"
 repository-code: "https://github.com/BekdauletBol/public_final"
 license: AGPL-3.0-only
-version: "1.0.0"
-date-released: 2026-12-26
+version: "1.0.1"
+date-released: 2026-12-28
 keywords:
   - pedestrian safety
   - danger zone

@@ -1,7 +1,7 @@
 {
   "title": "public.safe: smartphone-based pedestrian danger-zone monitoring and YOLO/zone-rule benchmark",
   "upload_type": "software",
-  "description": "Source code of public.safe and the benchmark behind the manuscript 'Task-Oriented Benchmarking of Lightweight YOLO Detectors and Geometric Decision Rules for Pedestrian Danger-Zone Warnings': evaluation scripts, protocol, image selection, model checksums and per-decision outputs (benchmark/).",
+  "description": "Source code of public.safe and the benchmark behind the manuscript 'Benchmarking Lightweight YOLO Detectors and Zone Decision Rules for Pedestrian Danger-Zone Warnings': evaluation scripts, protocol, image selection, model checksums and per-decision outputs (benchmark/).",
   "creators": [
     {"name": "Bolatov, Bekdaulet", "affiliation": "Astana IT University"},
     {"name": "Nurgaliyeva, Symbat", "affiliation": "Astana IT University"}

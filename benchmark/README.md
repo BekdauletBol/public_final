@@ -1,8 +1,7 @@
 # Benchmark: lightweight YOLO detectors and zone rules (JAIT manuscript)
 
 This folder holds everything behind the manuscript
-*Task-Oriented Benchmarking of Lightweight YOLO Detectors and Geometric Decision Rules
-for Pedestrian Danger-Zone Warnings*: scripts, the evaluation protocol, the image
+*Benchmarking Lightweight YOLO Detectors and Zone Decision Rules for Pedestrian Danger-Zone Warnings*: scripts, the evaluation protocol, the image
 selection, model checksums, per-decision outputs and the figures.
 
 ## What was run
@@ -63,3 +62,10 @@ for the equivalence margins.
 
 `PROTOCOL_field_RU.md` (in Russian) describes the planned real-video and phone experiments.
 They have not been carried out yet.
+
+## Latency checks added in v1.0.1
+
+| Check | Script | Result |
+| --- | --- | --- |
+| 9 models, random order, six blocks (Section V-A) | `lat_interleaved.py` | `results/latency_interleaved.json` |
+| YOLOv8n on varied photos vs. the two replayed frames (Section V-D) | `lat_session_check.py` | `results/latency_session_check.json` |

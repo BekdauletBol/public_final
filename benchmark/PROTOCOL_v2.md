@@ -42,3 +42,5 @@ Recorded on 2026-12-26 (both deviations were made when the analysis was run on 2
 - Box-level AP differences against YOLOv8n: paired image bootstrap with 1,000 resamples (`ap_stats.py`), not 2,000.
 
 Added after the main results were known (post hoc, reported as such in the manuscript): segmentation-mask ground truth and ambiguous-decision scenarios (`sens.py`, `sens_boot.py`); equivalence tests for Bbox-overlap and Bottom strip and the image-condition contrasts (`extra2.py`); the rationale for the equivalence margins. The scheduling experiment (`scal2.py`) is outside this protocol.
+
+Added on 2026-12-28 (post hoc): interleaved latency repeat on COCO128 (`lat_interleaved.py`) and a same-session check of the scheduling frames (`lat_session_check.py`). Both the original latency benchmark and the scheduling runs reported an Intel Xeon at 2.10 GHz (`_meta` / `meta` in the result files); the 2.3 GHz given in earlier manuscript versions was an error.
